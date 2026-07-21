@@ -1,0 +1,25 @@
+{
+  "name": "Sales, Return & Stock-in Entry",
+  "short_name": "Sales Entry",
+  "description": "Sales, return and new-stock tracking for 40 salesmen and 40 products.",
+  "start_url": "./sales_entry_40x40.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f5ef",
+  "theme_color": "#0b3d3a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

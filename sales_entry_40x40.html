@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Sales Entry System</title>
+<meta name="theme-color" content="#0b3d3a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sales Entry">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --teal-900:#0b3d3a;
+    --teal-700:#12574f;
+    --teal-500:#1a7a6e;
+    --teal-100:#e3f2ef;
+    --amber-500:#d98e2b;
+    --amber-100:#fbead1;
+    --ink:#1c2624;
+    --paper:#f7f5ef;
+    --card:#ffffff;
+    --line:#dde3e0;
+    --danger:#b5433a;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,"Segoe UI",Roboto,sans-serif;
+    padding-bottom:90px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  header{
+    background:linear-gradient(135deg,var(--teal-900),var(--teal-700));
+    color:#fff;
+    padding:18px 16px 14px;
+    position:sticky;
+    top:0;
+    z-index:20;
+    box-shadow:0 2px 10px rgba(0,0,0,.15);
+  }
+  header .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  header .mark{
+    width:34px;height:34px;border-radius:9px;
+    background:var(--amber-500);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:16px;color:#241705;
+    flex-shrink:0;
+  }
+  header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px;}
+  header .sub{font-size:11.5px;opacity:.8;margin-top:1px;}
+
+  nav.tabs{
+    display:flex;
+    background:var(--teal-700);
+    position:sticky;
+    top:64px;
+    z-index:19;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  nav.tabs button{
+    flex:0 0 auto;
+    min-width:72px;
+    padding:11px 8px;
+    background:none;
+    border:none;
+    color:rgba(255,255,255,.65);
+    font-size:11.5px;
+    font-family:inherit;
+    font-weight:600;
+    border-bottom:3px solid transparent;
+    white-space:nowrap;
+  }
+  nav.tabs button.active{
+    color:#fff;
+    border-bottom:3px solid var(--amber-500);
+  }
+
+  main{padding:14px;max-width:760px;margin:0 auto;}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px;
+    margin-bottom:12px;
+  }
+  .card h2{
+    font-size:14.5px;margin:0 0 10px;
+    color:var(--teal-900);
+    display:flex;align-items:center;gap:6px;
+  }
+  .row{display:flex;gap:8px;margin-bottom:10px;}
+  .row>*{flex:1;}
+  label{
+    display:block;font-size:11.5px;color:#5b6a66;margin-bottom:4px;font-weight:600;
+  }
+  select,input[type=date],input[type=text],input[type=number]{
+    width:100%;
+    padding:9px 10px;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    font-size:14.5px;
+    font-family:inherit;
+    background:#fff;
+    color:var(--ink);
+  }
+  select:focus,input:focus{outline:none;border-color:var(--teal-500);}
+
+  .grid-entry{
+    display:grid;
+    grid-template-columns:1fr 90px;
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .grid-entry .cell{
+    background:#fff;
+    padding:9px 10px;
+    font-size:13.5px;
+    display:flex;
+    align-items:center;
+  }
+  .grid-entry .cell.name{color:var(--ink);font-weight:500;}
+  .grid-entry .cell input{
+    width:100%;padding:6px 8px;border:1.5px solid var(--line);border-radius:6px;font-size:14px;text-align:center;
+  }
+  .grid-entry .cell input:focus{border-color:var(--teal-500);}
+  .grid-entry .head{
+    background:var(--teal-100);
+    font-weight:700;color:var(--teal-900);font-size:12px;
+  }
+  .grid-entry .cell.filled{background:var(--amber-100);}
+
+  .fab-save{
+    position:fixed;
+    bottom:0;left:0;right:0;
+    background:var(--card);
+    border-top:1px solid var(--line);
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    display:flex;
+    gap:10px;
+    z-index:25;
+    max-width:760px;
+    margin:0 auto;
+  }
+  .btn{
+    padding:12px 14px;
+    border:none;
+    border-radius:10px;
+    font-size:14.5px;
+    font-weight:700;
+    font-family:inherit;
+  }
+  .btn-primary{background:var(--teal-500);color:#fff;flex:2;}
+  .btn-ghost{background:var(--teal-100);color:var(--teal-900);flex:1;}
+  .btn-amber{background:var(--amber-500);color:#241705;}
+  .btn-danger{background:#f6dedb;color:var(--danger);}
+  .btn-small{padding:7px 10px;font-size:12.5px;border-radius:8px;}
+  .btn:active{transform:scale(.98);}
+  .btn-block{width:100%;margin-bottom:8px;}
+
+  .list-item{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:10px 4px;border-bottom:1px solid var(--line);font-size:13.5px;
+    gap:8px;
+  }
+  .list-item:last-child{border-bottom:none;}
+  .list-item .meta{color:#5b6a66;font-size:11.5px;}
+  .pill{
+    background:var(--teal-100);color:var(--teal-900);
+    padding:2px 9px;border-radius:100px;font-size:11px;font-weight:700;
+  }
+  .toast{
+    position:fixed;bottom:78px;left:50%;transform:translateX(-50%);
+    background:var(--teal-900);color:#fff;padding:10px 18px;border-radius:100px;
+    font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:50;
+    opacity:0;pointer-events:none;transition:opacity .25s, bottom .25s;
+  }
+  .toast.show{opacity:1;bottom:88px;}
+  .empty{
+    text-align:center;color:#8a9591;font-size:13px;padding:26px 10px;
+  }
+  .summary-num{font-size:22px;font-weight:800;color:var(--teal-900);}
+  .summary-label{font-size:11px;color:#5b6a66;}
+  .flex-between{display:flex;justify-content:space-between;align-items:center;}
+  .name-editor{display:flex;gap:6px;margin-bottom:6px;align-items:center;}
+  .name-editor span{width:20px;font-size:11px;color:#8a9591;flex-shrink:0;}
+  .tag-del{
+    background:none;border:none;color:var(--danger);font-size:16px;padding:0 4px;flex-shrink:0;
+  }
+  .section-title{
+    font-size:12px;font-weight:700;color:var(--teal-900);margin:14px 0 6px;
+    text-transform:none;
+  }
+  .hint{font-size:11px;color:#8a9591;margin-top:4px;}
+
+  .type-switch{display:flex;gap:8px;}
+  .type-btn{
+    flex:1;padding:11px 4px;border:1.5px solid var(--line);border-radius:9px;
+    background:#fff;font-family:inherit;font-weight:700;font-size:13px;color:#5b6a66;
+  }
+  .type-btn.active[data-type="sale"]{background:var(--teal-500);color:#fff;border-color:var(--teal-500);}
+  .type-btn.active[data-type="return"]{background:var(--danger);color:#fff;border-color:var(--danger);}
+  .type-btn.active[data-type="stockin"]{background:var(--amber-500);color:#241705;border-color:var(--amber-500);}
+
+  .pill-sale{background:var(--teal-100);color:var(--teal-900);}
+  .pill-return{background:#f6dedb;color:var(--danger);}
+  .pill-stockin{background:var(--amber-100);color:#8a5c14;}
+  .pill-tag{padding:2px 8px;border-radius:100px;font-size:10.5px;font-weight:700;margin-left:6px;white-space:nowrap;}
+
+  .matrix-wrap{
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    border-radius:10px;
+    max-height:70vh;
+    overflow-y:auto;
+  }
+  table.matrix{border-collapse:collapse;width:max-content;font-size:12px;}
+  table.matrix th, table.matrix td{
+    padding:7px 9px;border:1px solid var(--line);text-align:center;white-space:nowrap;
+  }
+  table.matrix thead th{
+    background:var(--teal-100);color:var(--teal-900);font-weight:700;
+    position:sticky;top:0;z-index:3;
+  }
+  table.matrix td.sticky-col, table.matrix th.sticky-col{
+    position:sticky;left:0;background:#fff;z-index:2;text-align:left;font-weight:600;color:var(--teal-900);
+  }
+  table.matrix thead th.sticky-col{z-index:4;}
+  table.matrix td.zero{color:#c7cdca;}
+  table.matrix td.nonzero{font-weight:700;color:var(--teal-900);}
+  table.matrix td.today-col, table.matrix th.today-col{background:var(--amber-100) !important;}
+  table.matrix tbody tr:nth-child(even) td:not(.sticky-col):not(.today-col){background:#fafbfa;}
+  table.matrix tfoot td{font-weight:800;background:var(--teal-100);}
+
+  .report-btn-grid{display:flex;flex-direction:column;gap:8px;}
+
+  /* ===== DESKTOP / LARGE SCREEN LAYOUT ===== */
+  @media (min-width:860px){
+    body{padding-bottom:0;}
+    header{padding:20px 28px 16px;}
+    header .brand{max-width:1180px;margin:0 auto;}
+    header h1{font-size:19px;}
+    header .sub{font-size:12.5px;}
+
+    nav.tabs{
+      top:0;
+      overflow-x:visible;
+      max-width:1180px;
+      margin:0 auto;
+      padding:0 28px;
+    }
+    nav.tabs button{
+      flex:1 1 auto;
+      min-width:0;
+      padding:13px 10px;
+      font-size:13px;
+      cursor:pointer;
+    }
+    nav.tabs button:hover{color:#fff;background:rgba(255,255,255,.08);}
+
+    main{max-width:1180px;padding:22px 28px 110px;}
+
+    .card{padding:20px 22px;}
+    .card h2{font-size:16px;}
+
+    /* Entry grid: show 3 product/qty pairs per row */
+    .grid-entry{
+      grid-template-columns:1fr 90px 1fr 90px 1fr 90px;
+    }
+
+    /* Setup name editors: 3 columns */
+    #salesmanEditor, #productEditor{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:6px 16px;
+    }
+    .name-editor{margin-bottom:0;}
+
+    /* Report buttons: grid instead of stacked */
+    .report-btn-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    .btn{cursor:pointer;transition:filter .15s, transform .05s;}
+    .btn:hover{filter:brightness(1.06);}
+    select:hover, input:hover{border-color:var(--teal-500);}
+
+    .matrix-wrap{max-height:62vh;}
+
+    .fab-save{
+      max-width:1180px;
+      left:0;right:0;margin:0 auto;
+      border-radius:12px 12px 0 0;
+      padding:12px 22px calc(12px + env(safe-area-inset-bottom));
+    }
+    .btn-primary, .btn-ghost{cursor:pointer;}
+  }
+
+  @media (min-width:1300px){
+    main{max-width:1320px;}
+    header .brand, nav.tabs, .fab-save{max-width:1320px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="mark">S</div>
+    <div>
+      <h1>Sales, Return &amp; Stock-in Entry</h1>
+      <div class="sub" id="dateSub"></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="active" data-tab="entry">Entry</button>
+  <button data-tab="records">Records</button>
+  <button data-tab="daily">Daily Stock</button>
+  <button data-tab="matrix">Matrix</button>
+  <button data-tab="reports">Reports</button>
+  <button data-tab="summary">Summary</button>
+  <button data-tab="setup">Setup</button>
+</nav>
+
+<main>
+
+  <!-- ENTRY TAB -->
+  <section id="tab-entry">
+    <div class="card">
+      <h2>🔀 Entry Type</h2>
+      <div class="type-switch" id="typeSwitch">
+        <button class="type-btn active" data-type="sale">Sale</button>
+        <button class="type-btn" data-type="return">Return</button>
+        <button class="type-btn" data-type="stockin">New Stock</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📅 Date &amp; Salesman</h2>
+      <div class="row">
+        <div>
+          <label>Date</label>
+          <input type="date" id="entryDate">
+        </div>
+        <div id="salesmanField">
+          <label>Salesman</label>
+          <select id="entrySalesman"></select>
+        </div>
+      </div>
+      <div class="hint" id="existingHint"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="gridTitle">📦 Sales Quantity by Product</h2>
+      <div class="grid-entry" id="entryGrid">
+        <div class="cell head">Product</div>
+        <div class="cell head">Quantity</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECORDS TAB -->
+  <section id="tab-records" style="display:none;">
+    <div class="card">
+      <h2>🔍 Filters</h2>
+      <div class="row">
+        <div>
+          <label>Date</label>
+          <input type="date" id="filterDate">
+        </div>
+        <div>
+          <label>Salesman</label>
+          <select id="filterSalesman"><option value="">All</option></select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Type</label>
+          <select id="filterType">
+            <option value="">All Types</option>
+            <option value="sale">Sale</option>
+            <option value="return">Return</option>
+            <option value="stockin">New Stock</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-small" onclick="clearFilters()">Clear Filters</button>
+    </div>
+    <div class="card">
+      <h2>📋 Entry List</h2>
+      <div id="recordsList"></div>
+    </div>
+  </section>
+
+  <!-- DAILY STOCK TAB -->
+  <section id="tab-daily" style="display:none;">
+    <div class="card">
+      <h2>📅 Select Date</h2>
+      <div class="row">
+        <div>
+          <input type="date" id="dailyDate">
+        </div>
+        <div>
+          <button class="btn btn-ghost" style="width:100%;" onclick="setDailyToday()">Today</button>
+        </div>
+      </div>
+      <div class="hint">"Running Stock" means the total up to this date (New Stock − Sales + Return)</div>
+    </div>
+    <div class="card">
+      <h2 id="dailyTitle">📦 Stock by Product</h2>
+      <div id="dailyList"></div>
+    </div>
+  </section>
+
+  <!-- PRODUCT x DATE MATRIX TAB -->
+  <section id="tab-matrix" style="display:none;">
+    <div class="card">
+      <h2>📊 Product x Date Matrix</h2>
+      <div class="row">
+        <div>
+          <label>Type</label>
+          <select id="matrixType">
+            <option value="sale">Sale</option>
+            <option value="return">Return</option>
+            <option value="stockin">New Stock</option>
+            <option value="net">Net (Stock-in − Sales + Return)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>From Date</label>
+          <input type="date" id="matrixFrom">
+        </div>
+        <div>
+          <label>To Date</label>
+          <input type="date" id="matrixTo">
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn btn-ghost btn-small" style="flex:1;" onclick="setRangeThisMonth('matrixFrom','matrixTo',renderMatrix)">This Month</button>
+        <button class="btn btn-ghost btn-small" style="flex:1;" onclick="setRangeLastDays('matrixFrom','matrixTo',7,renderMatrix)">Last 7 Days</button>
+        <button class="btn btn-ghost btn-small" style="flex:1;" onclick="setRangeLastDays('matrixFrom','matrixTo',30,renderMatrix)">Last 30 Days</button>
+      </div>
+      <div class="hint">Product names stay fixed on the left — scroll right to see all dates. Today's column is highlighted in amber. Totals are shown on the right and at the bottom.</div>
+    </div>
+    <div class="card" style="padding:8px;">
+      <div class="matrix-wrap">
+        <table class="matrix" id="matrixTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORTS TAB -->
+  <section id="tab-reports" style="display:none;">
+    <div class="card">
+      <h2>📤 Excel Reports</h2>
+      <div class="row">
+        <div>
+          <label>From Date</label>
+          <input type="date" id="reportFrom">
+        </div>
+        <div>
+          <label>To Date</label>
+          <input type="date" id="reportTo">
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn btn-ghost btn-small" style="flex:1;" onclick="setRangeThisMonth('reportFrom','reportTo')">This Month</button>
+        <button class="btn btn-ghost btn-small" style="flex:1;" onclick="setRangeLastDays('reportFrom','reportTo',7)">Last 7 Days</button>
+        <button class="btn btn-ghost btn-small" style="flex:1;" onclick="setRangeLastDays('reportFrom','reportTo',30)">Last 30 Days</button>
+      </div>
+      <div class="hint">Pick a date range, then tap a report below to download it as an Excel (.xlsx) file. Each report opens directly in Excel or Google Sheets.</div>
+    </div>
+
+    <div class="card">
+      <h2>📁 Individual Reports</h2>
+      <div class="report-btn-grid">
+        <button class="btn btn-primary btn-block" onclick="exportDailySalesReport()">📅 Daily Sales Report</button>
+        <button class="btn btn-ghost btn-block" onclick="exportProductSales()">📦 Product-wise Sales Report</button>
+        <button class="btn btn-ghost btn-block" onclick="exportProductReturn()">↩️ Product-wise Return Report</button>
+        <button class="btn btn-ghost btn-block" onclick="exportProductStockin()">📥 Product-wise New Stock Report</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🗂 Combined Report</h2>
+      <div class="hint" style="margin-bottom:8px;">Downloads one Excel file containing all reports above as separate sheets, plus the raw entry log.</div>
+      <button class="btn btn-amber btn-block" onclick="exportAllReports()">📊 Export All Reports (Combined)</button>
+    </div>
+  </section>
+
+  <!-- SUMMARY TAB -->
+  <section id="tab-summary" style="display:none;">
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="summary-num" id="sumSales">0</div>
+          <div class="summary-label">Total Sales</div>
+        </div>
+        <div>
+          <div class="summary-num" id="sumReturns">0</div>
+          <div class="summary-label">Total Returns</div>
+        </div>
+        <div>
+          <div class="summary-num" id="sumStockin">0</div>
+          <div class="summary-label">Total New Stock</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>📦 Net Stock Change by Product</h2>
+      <div class="hint" style="margin-bottom:8px;">New Stock − Sales + Return (all-time)</div>
+      <div id="productSummary"></div>
+    </div>
+    <div class="card">
+      <h2>👤 Sales by Salesman</h2>
+      <div id="salesmanSummary"></div>
+    </div>
+    <div class="card">
+      <h2>↩️ Returns by Salesman</h2>
+      <div id="salesmanReturnSummary"></div>
+    </div>
+  </section>
+
+  <!-- SETUP TAB -->
+  <section id="tab-setup" style="display:none;">
+    <div class="card">
+      <h2>👤 Salesman List (40)</h2>
+      <div id="salesmanEditor"></div>
+      <div class="hint">Edit names and save — this will be reflected immediately in the entry form.</div>
+    </div>
+    <div class="card">
+      <h2>📦 Product List (40)</h2>
+      <div id="productEditor"></div>
+    </div>
+    <div class="card">
+      <button class="btn btn-primary" onclick="saveSetup()">✔ Save Names</button>
+    </div>
+    <div class="card">
+      <h2>💾 Data Management</h2>
+      <button class="btn btn-amber btn-block" onclick="exportRawEntries()">🗂 Export Raw Entries (All)</button>
+      <button class="btn btn-danger" style="width:100%;" onclick="resetAllData()">🗑 Delete All Data</button>
+    </div>
+  </section>
+
+</main>
+
+<div class="fab-save" id="entrySaveBar">
+  <button class="btn btn-ghost" onclick="clearEntryForm()">Reset</button>
+  <button class="btn btn-primary" onclick="saveEntry()">✔ Save</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const PRODUCT_COUNT = 40;
+const SALESMAN_COUNT = 40;
+
+function defaultProducts(){
+  return Array.from({length:PRODUCT_COUNT}, (_,i)=>`Product ${i+1}`);
+}
+function defaultSalesmen(){
+  return Array.from({length:SALESMAN_COUNT}, (_,i)=>`Salesman ${i+1}`);
+}
+
+function load(key, fallback){
+  try{
+    const v = localStorage.getItem(key);
+    return v ? JSON.parse(v) : fallback;
+  }catch(e){ return fallback; }
+}
+function save(key, val){
+  localStorage.setItem(key, JSON.stringify(val));
+}
+
+let products = load('sef_products', defaultProducts());
+let salesmen = load('sef_salesmen', defaultSalesmen());
+let entries = load('sef_entries', []); // {id, date, type:'sale'|'return'|'stockin', salesmanIdx, qtys:[...]}
+entries = entries.map(e => ({...e, type: e.type || 'sale'})); // backward compatibility with older data
+
+// ---- MIGRATION: extend older 20-item lists to the new 40-item size without losing data ----
+if(products.length < PRODUCT_COUNT){
+  for(let i=products.length; i<PRODUCT_COUNT; i++) products.push(`Product ${i+1}`);
+  save('sef_products', products);
+}
+if(salesmen.length < SALESMAN_COUNT){
+  for(let i=salesmen.length; i<SALESMAN_COUNT; i++) salesmen.push(`Salesman ${i+1}`);
+  save('sef_salesmen', salesmen);
+}
+entries = entries.map(e=>{
+  let qtys = e.qtys || [];
+  if(qtys.length < PRODUCT_COUNT){
+    qtys = qtys.concat(new Array(PRODUCT_COUNT - qtys.length).fill(0));
+  }
+  return {...e, qtys};
+});
+save('sef_entries', entries);
+
+let currentType = 'sale';
+const TYPE_LABELS = {sale:'Sale', return:'Return', stockin:'New Stock'};
+const TYPE_PILL_CLASS = {sale:'pill-sale', return:'pill-return', stockin:'pill-stockin'};
+const GRID_TITLES = {
+  sale:'📦 Sales Quantity by Product',
+  return:'📦 Return Quantity by Product',
+  stockin:'📦 New Stock Received by Product'
+};
+
+function todayStr(){
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+function fmtDateEn(dstr){
+  if(!dstr) return '';
+  const d = new Date(dstr+'T00:00:00');
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  return `${dstr} (${days[d.getDay()]})`;
+}
+
+// ---------- TABS ----------
+document.querySelectorAll('nav.tabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('main>section').forEach(s=>s.style.display='none');
+    document.getElementById('tab-'+btn.dataset.tab).style.display='block';
+    document.getElementById('entrySaveBar').style.display = btn.dataset.tab==='entry' ? 'flex' : 'none';
+    if(btn.dataset.tab==='records') renderRecords();
+    if(btn.dataset.tab==='daily') renderDaily();
+    if(btn.dataset.tab==='matrix') renderMatrix();
+    if(btn.dataset.tab==='reports' && !document.getElementById('reportFrom').value){
+      setRangeThisMonth('reportFrom','reportTo');
+    }
+    if(btn.dataset.tab==='summary') renderSummary();
+    if(btn.dataset.tab==='setup') renderSetup();
+  });
+});
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+// ---------- ENTRY TAB ----------
+function populateSalesmanSelects(){
+  const sel = document.getElementById('entrySalesman');
+  sel.innerHTML = salesmen.map((s,i)=>`<option value="${i}">${s}</option>`).join('');
+  const fsel = document.getElementById('filterSalesman');
+  fsel.innerHTML = '<option value="">All</option>' + salesmen.map((s,i)=>`<option value="${i}">${s}</option>`).join('');
+}
+
+function renderEntryGrid(prefillQtys){
+  const grid = document.getElementById('entryGrid');
+  grid.innerHTML = '<div class="cell head">Product</div><div class="cell head">Quantity</div>';
+  products.forEach((p,i)=>{
+    const val = prefillQtys && prefillQtys[i] ? prefillQtys[i] : '';
+    grid.innerHTML += `
+      <div class="cell name">${p}</div>
+      <div class="cell ${val?'filled':''}">
+        <input type="number" inputmode="numeric" min="0" data-idx="${i}" value="${val}" placeholder="0" onchange="markFilled(this)">
+      </div>`;
+  });
+}
+function markFilled(input){
+  input.parentElement.classList.toggle('filled', input.value !== '' && Number(input.value) !== 0);
+  checkExisting();
+}
+
+function currentSalesmanIdx(){
+  return currentType==='stockin' ? null : Number(document.getElementById('entrySalesman').value);
+}
+
+function findExistingEntry(){
+  const date = document.getElementById('entryDate').value;
+  const sIdx = currentSalesmanIdx();
+  return entries.find(e=> e.date===date && e.type===currentType && e.salesmanIdx===sIdx);
+}
+function checkExisting(){
+  const existing = findExistingEntry();
+  const hint = document.getElementById('existingHint');
+  hint.textContent = existing ? '⚠ An entry for this date and type already exists — saving will update it.' : '';
+}
+
+function clearEntryForm(){
+  document.getElementById('entryDate').value = todayStr();
+  renderEntryGrid();
+  checkExisting();
+}
+
+function saveEntry(){
+  const date = document.getElementById('entryDate').value;
+  if(!date){ showToast('Please select a date'); return; }
+  const sIdx = currentSalesmanIdx();
+  const inputs = document.querySelectorAll('#entryGrid input');
+  const qtys = Array.from(inputs).map(inp=>Number(inp.value)||0);
+  const total = qtys.reduce((a,b)=>a+b,0);
+  if(total===0){ showToast('Enter quantity for at least one product'); return; }
+
+  const existing = findExistingEntry();
+  if(existing){
+    existing.qtys = qtys;
+  } else {
+    entries.push({id: Date.now(), date, type: currentType, salesmanIdx: sIdx, qtys});
+  }
+  save('sef_entries', entries);
+  const who = sIdx!==null ? ' — ' + salesmen[sIdx] : '';
+  showToast('✔ ' + TYPE_LABELS[currentType] + ' saved' + who);
+  checkExisting();
+}
+
+document.getElementById('entryDate').addEventListener('change', checkExisting);
+document.getElementById('entrySalesman').addEventListener('change', ()=>{
+  const existing = findExistingEntry();
+  renderEntryGrid(existing ? existing.qtys : null);
+  checkExisting();
+});
+
+document.querySelectorAll('.type-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentType = btn.dataset.type;
+    document.getElementById('salesmanField').style.display = currentType==='stockin' ? 'none' : 'block';
+    document.getElementById('gridTitle').textContent = GRID_TITLES[currentType];
+    const existing = findExistingEntry();
+    renderEntryGrid(existing ? existing.qtys : null);
+    checkExisting();
+  });
+});
+
+// ---------- RECORDS TAB ----------
+function clearFilters(){
+  document.getElementById('filterDate').value='';
+  document.getElementById('filterSalesman').value='';
+  document.getElementById('filterType').value='';
+  renderRecords();
+}
+document.getElementById('filterDate').addEventListener('change', renderRecords);
+document.getElementById('filterSalesman').addEventListener('change', renderRecords);
+document.getElementById('filterType').addEventListener('change', renderRecords);
+
+function renderRecords(){
+  const fDate = document.getElementById('filterDate').value;
+  const fSales = document.getElementById('filterSalesman').value;
+  const fType = document.getElementById('filterType').value;
+  let list = entries.slice().sort((a,b)=> b.date.localeCompare(a.date) || b.id-a.id);
+  if(fDate) list = list.filter(e=>e.date===fDate);
+  if(fSales!=='') list = list.filter(e=>e.salesmanIdx===Number(fSales));
+  if(fType!=='') list = list.filter(e=>e.type===fType);
+
+  const el = document.getElementById('recordsList');
+  if(list.length===0){
+    el.innerHTML = '<div class="empty">No entries found</div>';
+    return;
+  }
+  el.innerHTML = list.map(e=>{
+    const total = e.qtys.reduce((a,b)=>a+b,0);
+    const itemCount = e.qtys.filter(q=>q>0).length;
+    const who = e.type==='stockin' ? 'Warehouse (New Stock)' : (salesmen[e.salesmanIdx] || '—');
+    return `
+    <div class="list-item">
+      <div>
+        <div><b>${who}</b><span class="pill-tag ${TYPE_PILL_CLASS[e.type]}">${TYPE_LABELS[e.type]}</span></div>
+        <div class="meta">${fmtDateEn(e.date)} · ${itemCount} products</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="pill">${total}</div>
+        <div style="margin-top:6px;display:flex;gap:6px;">
+          <button class="btn btn-ghost btn-small" onclick="editEntry(${e.id})">Edit</button>
+          <button class="btn btn-danger btn-small" onclick="deleteEntry(${e.id})">Delete</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function editEntry(id){
+  const e = entries.find(x=>x.id===id);
+  if(!e) return;
+  document.querySelector('[data-tab="entry"]').click();
+  document.querySelectorAll('.type-btn').forEach(b=>b.classList.toggle('active', b.dataset.type===e.type));
+  currentType = e.type;
+  document.getElementById('salesmanField').style.display = currentType==='stockin' ? 'none' : 'block';
+  document.getElementById('gridTitle').textContent = GRID_TITLES[currentType];
+  document.getElementById('entryDate').value = e.date;
+  if(e.salesmanIdx!==null && e.salesmanIdx!==undefined){
+    document.getElementById('entrySalesman').value = e.salesmanIdx;
+  }
+  renderEntryGrid(e.qtys);
+  checkExisting();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function deleteEntry(id){
+  if(!confirm('Delete this entry?')) return;
+  entries = entries.filter(e=>e.id!==id);
+  save('sef_entries', entries);
+  renderRecords();
+  showToast('Deleted');
+}
+
+// ---------- DAILY STOCK TAB ----------
+function setDailyToday(){
+  document.getElementById('dailyDate').value = todayStr();
+  renderDaily();
+}
+document.getElementById('dailyDate').addEventListener('change', renderDaily);
+
+function renderDaily(){
+  const dateInput = document.getElementById('dailyDate');
+  if(!dateInput.value) dateInput.value = todayStr();
+  const date = dateInput.value;
+  document.getElementById('dailyTitle').textContent = '📦 Stock by Product — ' + fmtDateEn(date);
+
+  const dayStockin = new Array(products.length).fill(0);
+  const daySale = new Array(products.length).fill(0);
+  const dayReturn = new Array(products.length).fill(0);
+  const cumStockin = new Array(products.length).fill(0);
+  const cumSale = new Array(products.length).fill(0);
+  const cumReturn = new Array(products.length).fill(0);
+
+  entries.forEach(e=>{
+    if(e.date > date) return; // only up to and including selected date
+    const isToday = e.date === date;
+    e.qtys.forEach((q,i)=>{
+      if(e.type==='stockin'){ cumStockin[i]+=q; if(isToday) dayStockin[i]+=q; }
+      else if(e.type==='sale'){ cumSale[i]+=q; if(isToday) daySale[i]+=q; }
+      else if(e.type==='return'){ cumReturn[i]+=q; if(isToday) dayReturn[i]+=q; }
+    });
+  });
+
+  const rows = products.map((p,i)=>({
+    name:p,
+    stockin:dayStockin[i], sale:daySale[i], ret:dayReturn[i],
+    running: cumStockin[i]-cumSale[i]+cumReturn[i]
+  }));
+  const anyToday = rows.some(r=>r.stockin||r.sale||r.ret);
+  const el = document.getElementById('dailyList');
+  if(!anyToday){
+    el.innerHTML = '<div class="empty">No entries for this date</div>' +
+      '<div style="margin-top:10px;">' +
+      rows.filter(r=>r.running!==0).map(r=>`<div class="list-item"><span>${r.name}</span><span class="pill">Running: ${r.running}</span></div>`).join('') +
+      '</div>';
+    return;
+  }
+  el.innerHTML = rows.filter(r=>r.stockin||r.sale||r.ret||r.running).map(r=>`
+    <div class="list-item">
+      <div>
+        <div>${r.name}</div>
+        <div class="meta">Today — New Stock ${r.stockin} · Sales ${r.sale} · Return ${r.ret}</div>
+      </div>
+      <span class="pill">Running: ${r.running}</span>
+    </div>`).join('');
+}
+
+// ---------- PRODUCT x DATE MATRIX TAB ----------
+function pad2(n){ return n<10 ? '0'+n : ''+n; }
+
+function dateRangeArray(from,to){
+  const arr=[];
+  let d = new Date(from+'T00:00:00');
+  const end = new Date(to+'T00:00:00');
+  while(d<=end){
+    arr.push(d.toISOString().slice(0,10));
+    d.setDate(d.getDate()+1);
+  }
+  return arr;
+}
+
+function dayLabel(dstr){
+  const d = new Date(dstr+'T00:00:00');
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  return { num: pad2(d.getDate())+'/'+pad2(d.getMonth()+1), wd: days[d.getDay()] };
+}
+
+function setRangeThisMonth(fromId, toId, cb){
+  const now = new Date();
+  const first = new Date(now.getFullYear(), now.getMonth(), 1);
+  document.getElementById(fromId).value = first.toISOString().slice(0,10);
+  document.getElementById(toId).value = todayStr();
+  if(cb) cb();
+}
+function setRangeLastDays(fromId, toId, n, cb){
+  const now = new Date();
+  const from = new Date(now); from.setDate(from.getDate()-(n-1));
+  document.getElementById(fromId).value = from.toISOString().slice(0,10);
+  document.getElementById(toId).value = todayStr();
+  if(cb) cb();
+}
+
+function renderMatrix(){
+  let from = document.getElementById('matrixFrom').value;
+  let to = document.getElementById('matrixTo').value;
+  if(!from || !to){ setRangeThisMonth('matrixFrom','matrixTo',renderMatrix); return; }
+  if(from>to){ const t=from; from=to; to=t; }
+  const type = document.getElementById('matrixType').value;
+  const dates = dateRangeArray(from,to);
+  const today = todayStr();
+
+  const data = products.map(()=> new Array(dates.length).fill(0));
+  const dateIndex = {};
+  dates.forEach((d,i)=> dateIndex[d]=i);
+
+  entries.forEach(e=>{
+    const di = dateIndex[e.date];
+    if(di===undefined) return;
+    if(type==='net'){
+      const sign = e.type==='sale' ? -1 : 1; // stockin:+ , return:+ , sale:-
+      e.qtys.forEach((q,i)=>{ data[i][di] += sign*q; });
+    } else {
+      if(e.type!==type) return;
+      e.qtys.forEach((q,i)=>{ data[i][di]+=q; });
+    }
+  });
+
+  const rowTotals = data.map(row=>row.reduce((a,b)=>a+b,0));
+  const colTotals = dates.map((_,di)=> data.reduce((s,row)=>s+row[di],0));
+  const grandTotal = rowTotals.reduce((a,b)=>a+b,0);
+
+  let html = '<thead><tr><th class="sticky-col">Product</th>';
+  dates.forEach(d=>{
+    const lbl = dayLabel(d);
+    const cls = d===today ? 'today-col' : '';
+    html += `<th class="${cls}">${lbl.num}<br><span style="font-weight:400;font-size:9.5px;">${lbl.wd}</span></th>`;
+  });
+  html += '<th>Total</th></tr></thead><tbody>';
+
+  products.forEach((p,i)=>{
+    html += `<tr><td class="sticky-col">${p}</td>`;
+    dates.forEach((d,di)=>{
+      const v = data[i][di];
+      const cls = (d===today ? 'today-col ' : '') + (v===0 ? 'zero' : 'nonzero');
+      html += `<td class="${cls}">${v===0 ? '–' : v}</td>`;
+    });
+    html += `<td class="nonzero" style="background:var(--teal-100);">${rowTotals[i]}</td></tr>`;
+  });
+
+  html += '</tbody><tfoot><tr><td class="sticky-col">Total</td>';
+  dates.forEach((d,di)=>{
+    const cls = d===today ? 'today-col' : '';
+    html += `<td class="${cls}">${colTotals[di]}</td>`;
+  });
+  html += `<td style="background:var(--amber-100);">${grandTotal}</td></tr></tfoot>`;
+
+  document.getElementById('matrixTable').innerHTML = html;
+}
+
+document.getElementById('matrixType').addEventListener('change', renderMatrix);
+document.getElementById('matrixFrom').addEventListener('change', renderMatrix);
+document.getElementById('matrixTo').addEventListener('change', renderMatrix);
+
+// ---------- REPORTS TAB (EXCEL EXPORT) ----------
+function checkReportRange(){
+  const from = document.getElementById('reportFrom').value;
+  const to = document.getElementById('reportTo').value;
+  if(!from || !to){ showToast('Please select From and To dates'); return null; }
+  return from>to ? {from:to, to:from} : {from, to};
+}
+
+function buildMatrixAOA(type, from, to){
+  const dates = dateRangeArray(from,to);
+  const data = products.map(()=> new Array(dates.length).fill(0));
+  const dateIndex={}; dates.forEach((d,i)=>dateIndex[d]=i);
+  entries.forEach(e=>{
+    const di = dateIndex[e.date];
+    if(di===undefined) return;
+    if(type==='net'){
+      const sign = e.type==='sale' ? -1 : 1;
+      e.qtys.forEach((q,i)=>{ data[i][di]+=sign*q; });
+    } else {
+      if(e.type!==type) return;
+      e.qtys.forEach((q,i)=>{ data[i][di]+=q; });
+    }
+  });
+  const rowTotals = data.map(row=>row.reduce((a,b)=>a+b,0));
+  const colTotals = dates.map((_,di)=>data.reduce((s,row)=>s+row[di],0));
+  const grand = rowTotals.reduce((a,b)=>a+b,0);
+
+  const header = ['Product', ...dates, 'Total'];
+  const rows = products.map((p,i)=>[p, ...data[i], rowTotals[i]]);
+  const totalRow = ['Total', ...colTotals, grand];
+  return [header, ...rows, totalRow];
+}
+
+function buildDailySummaryAOA(from,to){
+  const dates = dateRangeArray(from,to);
+  const sales=new Array(dates.length).fill(0);
+  const returns=new Array(dates.length).fill(0);
+  const stockin=new Array(dates.length).fill(0);
+  const dateIndex={}; dates.forEach((d,i)=>dateIndex[d]=i);
+  entries.forEach(e=>{
+    const di=dateIndex[e.date];
+    if(di===undefined) return;
+    const tot = e.qtys.reduce((a,b)=>a+b,0);
+    if(e.type==='sale') sales[di]+=tot;
+    else if(e.type==='return') returns[di]+=tot;
+    else if(e.type==='stockin') stockin[di]+=tot;
+  });
+  const header=['Date','Day','Total Sales','Total Return','Total New Stock','Net Change'];
+  const rows = dates.map((d,i)=>{
+    const lbl = dayLabel(d);
+    const net = stockin[i]-sales[i]+returns[i];
+    return [d, lbl.wd, sales[i], returns[i], stockin[i], net];
+  });
+  const sumSales=sales.reduce((a,b)=>a+b,0);
+  const sumReturns=returns.reduce((a,b)=>a+b,0);
+  const sumStock=stockin.reduce((a,b)=>a+b,0);
+  const totalRow=['Total','', sumSales, sumReturns, sumStock, sumStock-sumSales+sumReturns];
+  return [header, ...rows, totalRow];
+}
+
+function buildRawEntriesAOA(from,to){
+  const header = ['Date','Type','Salesman', ...products, 'Total'];
+  const rows=[];
+  entries.filter(e=> (!from||e.date>=from) && (!to||e.date<=to))
+    .slice().sort((a,b)=> a.date.localeCompare(b.date) || a.type.localeCompare(b.type))
+    .forEach(e=>{
+      const total = e.qtys.reduce((a,b)=>a+b,0);
+      const who = e.type==='stockin' ? 'Warehouse' : (salesmen[e.salesmanIdx]||'');
+      rows.push([e.date, TYPE_LABELS[e.type], who, ...e.qtys, total]);
+    });
+  return [header, ...rows];
+}
+
+function downloadAOA(aoa, sheetName, filename){
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  XLSX.writeFile(wb, filename);
+}
+
+function exportDailySalesReport(){
+  const r = checkReportRange(); if(!r) return;
+  if(entries.length===0){ showToast('No data available to export'); return; }
+  const aoa = buildDailySummaryAOA(r.from, r.to);
+  downloadAOA(aoa, 'Daily Sales Report', `daily_sales_report_${r.from}_to_${r.to}.xlsx`);
+  showToast('✔ Daily Sales Report downloaded');
+}
+function exportProductSales(){
+  const r = checkReportRange(); if(!r) return;
+  if(entries.length===0){ showToast('No data available to export'); return; }
+  const aoa = buildMatrixAOA('sale', r.from, r.to);
+  downloadAOA(aoa, 'Product-wise Sales', `product_wise_sales_${r.from}_to_${r.to}.xlsx`);
+  showToast('✔ Product-wise Sales Report downloaded');
+}
+function exportProductReturn(){
+  const r = checkReportRange(); if(!r) return;
+  if(entries.length===0){ showToast('No data available to export'); return; }
+  const aoa = buildMatrixAOA('return', r.from, r.to);
+  downloadAOA(aoa, 'Product-wise Return', `product_wise_return_${r.from}_to_${r.to}.xlsx`);
+  showToast('✔ Product-wise Return Report downloaded');
+}
+function exportProductStockin(){
+  const r = checkReportRange(); if(!r) return;
+  if(entries.length===0){ showToast('No data available to export'); return; }
+  const aoa = buildMatrixAOA('stockin', r.from, r.to);
+  downloadAOA(aoa, 'Product-wise New Stock', `product_wise_new_stock_${r.from}_to_${r.to}.xlsx`);
+  showToast('✔ Product-wise New Stock Report downloaded');
+}
+function exportAllReports(){
+  const r = checkReportRange(); if(!r) return;
+  if(entries.length===0){ showToast('No data available to export'); return; }
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildDailySummaryAOA(r.from,r.to)), 'Daily Sales Report');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildMatrixAOA('sale',r.from,r.to)), 'Product-wise Sales');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildMatrixAOA('return',r.from,r.to)), 'Product-wise Return');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildMatrixAOA('stockin',r.from,r.to)), 'Product-wise New Stock');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildRawEntriesAOA(r.from,r.to)), 'Raw Entries');
+  XLSX.writeFile(wb, `all_reports_${r.from}_to_${r.to}.xlsx`);
+  showToast('✔ Combined report downloaded');
+}
+function exportRawEntries(){
+  if(entries.length===0){ showToast('No data available to export'); return; }
+  const aoa = buildRawEntriesAOA(null,null);
+  downloadAOA(aoa, 'All Entries', `all_entries_${todayStr()}.xlsx`);
+  showToast('✔ Excel file downloaded');
+}
+
+// ---------- SUMMARY TAB ----------
+function renderSummary(){
+  const saleE = entries.filter(e=>e.type==='sale');
+  const returnE = entries.filter(e=>e.type==='return');
+  const stockE = entries.filter(e=>e.type==='stockin');
+
+  const sumOf = list => list.reduce((s,e)=> s + e.qtys.reduce((a,b)=>a+b,0), 0);
+  document.getElementById('sumSales').textContent = sumOf(saleE);
+  document.getElementById('sumReturns').textContent = sumOf(returnE);
+  document.getElementById('sumStockin').textContent = sumOf(stockE);
+
+  const prodSale = new Array(products.length).fill(0);
+  const prodReturn = new Array(products.length).fill(0);
+  const prodStock = new Array(products.length).fill(0);
+  saleE.forEach(e=> e.qtys.forEach((q,i)=> prodSale[i]+=q));
+  returnE.forEach(e=> e.qtys.forEach((q,i)=> prodReturn[i]+=q));
+  stockE.forEach(e=> e.qtys.forEach((q,i)=> prodStock[i]+=q));
+
+  const netRanked = products.map((p,i)=>({
+    name:p, net: prodStock[i]-prodSale[i]+prodReturn[i], stock:prodStock[i], sale:prodSale[i], ret:prodReturn[i]
+  })).sort((a,b)=> b.net-a.net);
+  const anyProdData = netRanked.some(x=>x.stock||x.sale||x.ret);
+  document.getElementById('productSummary').innerHTML = anyProdData ?
+    netRanked.map(x=>`
+      <div class="list-item">
+        <div>
+          <div>${x.name}</div>
+          <div class="meta">New Stock ${x.stock} · Sales ${x.sale} · Return ${x.ret}</div>
+        </div>
+        <span class="pill">${x.net}</span>
+      </div>`).join('')
+    : '<div class="empty">No data yet</div>';
+
+  const salesTotals = new Array(salesmen.length).fill(0);
+  saleE.forEach(e=> salesTotals[e.salesmanIdx] = (salesTotals[e.salesmanIdx]||0) + e.qtys.reduce((a,b)=>a+b,0));
+  const salesRanked = salesmen.map((s,i)=>({name:s, total:salesTotals[i]||0})).sort((a,b)=>b.total-a.total);
+  document.getElementById('salesmanSummary').innerHTML = salesRanked.filter(x=>x.total>0).length ?
+    salesRanked.filter(x=>x.total>0).map(x=>`<div class="list-item"><span>${x.name}</span><span class="pill">${x.total}</span></div>`).join('')
+    : '<div class="empty">No sales data yet</div>';
+
+  const returnTotals = new Array(salesmen.length).fill(0);
+  returnE.forEach(e=> returnTotals[e.salesmanIdx] = (returnTotals[e.salesmanIdx]||0) + e.qtys.reduce((a,b)=>a+b,0));
+  const returnRanked = salesmen.map((s,i)=>({name:s, total:returnTotals[i]||0})).sort((a,b)=>b.total-a.total);
+  document.getElementById('salesmanReturnSummary').innerHTML = returnRanked.filter(x=>x.total>0).length ?
+    returnRanked.filter(x=>x.total>0).map(x=>`<div class="list-item"><span>${x.name}</span><span class="pill">${x.total}</span></div>`).join('')
+    : '<div class="empty">No return data yet</div>';
+}
+
+// ---------- SETUP TAB ----------
+function renderSetup(){
+  document.getElementById('salesmanEditor').innerHTML = salesmen.map((s,i)=>`
+    <div class="name-editor">
+      <span>${i+1}</span>
+      <input type="text" id="sm_${i}" value="${s.replace(/"/g,'&quot;')}">
+    </div>`).join('');
+  document.getElementById('productEditor').innerHTML = products.map((p,i)=>`
+    <div class="name-editor">
+      <span>${i+1}</span>
+      <input type="text" id="pd_${i}" value="${p.replace(/"/g,'&quot;')}">
+    </div>`).join('');
+}
+
+function saveSetup(){
+  const newSalesmen = salesmen.map((_,i)=> document.getElementById('sm_'+i).value.trim() || `Salesman ${i+1}`);
+  const newProducts = products.map((_,i)=> document.getElementById('pd_'+i).value.trim() || `Product ${i+1}`);
+  salesmen = newSalesmen;
+  products = newProducts;
+  save('sef_salesmen', salesmen);
+  save('sef_products', products);
+  populateSalesmanSelects();
+  renderEntryGrid();
+  showToast('✔ Names saved');
+}
+
+function resetAllData(){
+  if(!confirm('All entry data will be permanently deleted. Are you sure?')) return;
+  entries = [];
+  save('sef_entries', entries);
+  renderRecords();
+  renderSummary();
+  showToast('All data deleted');
+}
+
+// ---------- INIT ----------
+function init(){
+  populateSalesmanSelects();
+  document.getElementById('entryDate').value = todayStr();
+  document.getElementById('dailyDate').value = todayStr();
+  document.getElementById('dateSub').textContent = fmtDateEn(todayStr());
+  renderEntryGrid();
+  checkExisting();
+}
+init();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
